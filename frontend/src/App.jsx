@@ -1,5 +1,8 @@
 import { useEffect, useState } from 'react';
 import BoardHeader from './components/BoardHeader';
+import PostList from './components/PostList';
+import PostDetail from './components/PostDetail';
+import { mockPosts } from './mock/posts';
 import './App.css';
 
 const DEFAULT_CATEGORIES = [
@@ -14,6 +17,17 @@ export default function App() {
   const [categories, setCategories] = useState(DEFAULT_CATEGORIES);
   const [selectedCategoryId, setSelectedCategoryId] = useState(null);
   const [keyword, setKeyword] = useState('');
+  const [selectedPostId, setSelectedPostId] = useState(null); // null이면 목록, 값이 있으면 상세 화면
+
+  // 카테고리나 검색어를 바꾸면 목록 화면으로 돌아간다
+  const handleSelectCategory = (categoryId) => {
+    setSelectedCategoryId(categoryId);
+    setSelectedPostId(null);
+  };
+  const handleSearch = (value) => {
+    setKeyword(value);
+    setSelectedPostId(null);
+  };
 
   useEffect(() => {
     const apiBaseUrl = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080';
@@ -41,9 +55,9 @@ export default function App() {
         <BoardHeader
             categories={categories}
             selectedCategoryId={selectedCategoryId}
-            onSelectCategory={setSelectedCategoryId}
+            onSelectCategory={handleSelectCategory}
             keyword={keyword}
-            onSearch={setKeyword}
+            onSearch={handleSearch}
         />
 
         <main className="board-content">
@@ -58,13 +72,21 @@ export default function App() {
             )}
           </div>
 
-          <div className="placeholder-box">
-            <p>게시글 목록 영역 (팀원 구현 파트 연동 예정)</p>
-            <p className="sub-text">
-              선택된 필터 조건(categoryId: {selectedCategoryId ?? '전체'}, keyword:{' '}
-              {keyword || '없음'})이 이 영역으로 전달됩니다.
-            </p>
-          </div>
+          {selectedPostId === null ? (
+              <PostList
+                  posts={mockPosts}
+                  categories={categories}
+                  selectedCategoryId={selectedCategoryId}
+                  keyword={keyword}
+                  onSelectPost={setSelectedPostId}
+              />
+          ) : (
+              <PostDetail
+                  post={mockPosts.find((p) => p.id === selectedPostId)}
+                  categories={categories}
+                  onBack={() => setSelectedPostId(null)}
+              />
+          )}
         </main>
       </div>
   );

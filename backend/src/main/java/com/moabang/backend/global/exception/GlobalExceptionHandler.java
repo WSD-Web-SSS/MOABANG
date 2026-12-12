@@ -45,7 +45,12 @@ public class GlobalExceptionHandler {
                 .status(e.getStatusCode())
                 .body(Map.of("message", e.getReason()));
     }
-
+    @ExceptionHandler(IllegalArgumentException.class)
+    public ResponseEntity<Map<String, String>> handleIllegalArgument(IllegalArgumentException e) {
+        return ResponseEntity
+                .badRequest()
+                .body(Map.of("message", e.getMessage()));
+    }
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ErrorResponse> handleException(Exception e) {
         log.error("서버 내부 오류 발생", e);

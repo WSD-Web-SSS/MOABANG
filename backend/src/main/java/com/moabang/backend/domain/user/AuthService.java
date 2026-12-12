@@ -1,6 +1,7 @@
 package com.moabang.backend.domain.user;
 
 import com.moabang.backend.config.JwtUtil;
+import com.moabang.backend.global.config.AdminChecker;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.ParameterizedTypeReference;
@@ -23,6 +24,7 @@ public class AuthService {
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtUtil jwtUtil;
+    private final AdminChecker adminChecker;
 
     @Value("${google.client-id:}")
     private String googleClientId;
@@ -49,7 +51,8 @@ public class AuthService {
                     .get()
                     .uri("https://oauth2.googleapis.com/tokeninfo?id_token={idToken}", credential)
                     .retrieve()
-                    .body(new ParameterizedTypeReference<>() {});
+                    .body(new ParameterizedTypeReference<>() {
+                    });
         } catch (RestClientException e) {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "유효하지 않은 구글 인증 토큰입니다.");
         }
@@ -87,6 +90,7 @@ public class AuthService {
                 ));
 
         String token = jwtUtil.createToken(user.getEmail());
-        return new AuthDtos.AuthResponse(token, user.getUserId(), user.getEmail(), user.getName());
+        return new AuthDtos.AuthResponse(token, user.getUserId(), user.getEmail(), user.getName(),
+                adminChecker.isAdmin(user.getEmail()));
     }
 }

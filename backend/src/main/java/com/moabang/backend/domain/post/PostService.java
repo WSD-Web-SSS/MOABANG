@@ -15,6 +15,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import com.moabang.backend.global.config.AdminChecker;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -31,13 +32,19 @@ public class PostService {
     private final CategoryRepository categoryRepository;
     private final SubscriptionRepository subscriptionRepository;
     private final UserRepository userRepository;
+    private final AdminChecker adminChecker;
 
-    // 게시글 등록
-    public Long createPost(PostRequest request) {
+    // 게시글 등록: 작성자 저장 + 공지는 관리자만
+    public Long createPost(PostRequest request, String email) {
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new CustomException(ErrorCode.USER_NOT_FOUND));
+
         Category category = categoryRepository.findById(request.getCategoryId())
                 .orElseThrow(() -> new CustomException(ErrorCode.CATEGORY_NOT_FOUND));
+        checkCategoryPermission(category, email);
 
         Post post = Post.builder()
+                .user(user)
                 .title(request.getTitle())
                 .content(request.getContent())
                 .category(category)
@@ -48,13 +55,15 @@ public class PostService {
         return postRepository.save(post).getId();
     }
 
-    // 게시글 수정
-    public void updatePost(Long id, PostRequest request) {
+    // 게시글 수정: 본인 글(또는 관리자)만, 공지로 옮기는 것도 관리자만
+    public void updatePost(Long id, PostRequest request, String email) {
         Post post = postRepository.findById(id)
                 .orElseThrow(() -> new CustomException(ErrorCode.POST_NOT_FOUND));
+        checkWritePermission(post, email);
 
         Category category = categoryRepository.findById(request.getCategoryId())
                 .orElseThrow(() -> new CustomException(ErrorCode.CATEGORY_NOT_FOUND));
+        checkCategoryPermission(category, email);
 
         post.update(
                 category,
@@ -65,13 +74,15 @@ public class PostService {
         );
     }
 
-    // 게시글 삭제
-    public void deletePost(Long id) {
+    // 게시글 삭제: 본인 글(또는 관리자)만
+    public void deletePost(Long id, String email) {
         Post post = postRepository.findById(id)
                 .orElseThrow(() -> new CustomException(ErrorCode.POST_NOT_FOUND));
+        checkWritePermission(post, email);
 
         postRepository.delete(post);
     }
+
 
     // 전체 게시글 조회
     @Transactional(readOnly = true)
@@ -136,6 +147,26 @@ public class PostService {
         return postRepository.findByCategoryInOrderByCreatedAtDescIdDesc(subscribedCategories).stream()
                 .map(PostResponse::new)
                 .toList();
+    }
+
+    // 관리자 전용 카테고리(공지)는 관리자만 쓸 수 있다
+    private void checkCategoryPermission(Category category, String email) {
+        if (category.isAdminOnly() && !adminChecker.isAdmin(email)) {
+            throw new CustomException(ErrorCode.ADMIN_ONLY_CATEGORY);
+        }
+    }
+
+    // 관리자는 모든 글, 일반 사용자는 공지가 아닌 본인 글만 수정·삭제할 수 있다
+    private void checkWritePermission(Post post, String email) {
+        if (adminChecker.isAdmin(email)) {
+            return;
+        }
+        if (post.getCategory() != null && post.getCategory().isAdminOnly()) {
+            throw new CustomException(ErrorCode.ADMIN_ONLY_CATEGORY);
+        }
+        if (post.getUser() == null || !post.getUser().getEmail().equals(email)) {
+            throw new CustomException(ErrorCode.NOT_POST_OWNER);
+        }
     }
 
     private LocalDateTime startOfDay(LocalDate date) {

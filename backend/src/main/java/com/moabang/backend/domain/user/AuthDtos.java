@@ -15,6 +15,7 @@ public class AuthDtos {
         private Long userId;
         private String email;
         private String name;
+        private boolean admin;
     }
 
     @Getter

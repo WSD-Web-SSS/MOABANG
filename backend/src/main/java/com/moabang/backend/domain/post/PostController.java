@@ -21,27 +21,31 @@ public class PostController {
     private final PostService postService;
 
     @PostMapping
-    public ResponseEntity<Long> createPost(@Valid @RequestBody PostRequest request) {
-        Long postId = postService.createPost(request);
+    public ResponseEntity<Long> createPost(@Valid @RequestBody PostRequest request,
+                                           Authentication authentication) {
+        Long postId = postService.createPost(request, authentication.getName());
         return ResponseEntity.status(HttpStatus.CREATED).body(postId);
     }
 
     @PutMapping("/{id}")
     public ResponseEntity<Void> updatePost(
             @PathVariable Long id,
-            @Valid @RequestBody PostRequest request) {
+            @Valid @RequestBody PostRequest request,
+            Authentication authentication) {
 
-        postService.updatePost(id, request);
+        postService.updatePost(id, request, authentication.getName());
 
         return ResponseEntity.ok().build();
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deletePost(@PathVariable Long id) {
-        postService.deletePost(id);
+    public ResponseEntity<Void> deletePost(@PathVariable Long id, Authentication authentication) {
+        postService.deletePost(id, authentication.getName());
 
         return ResponseEntity.noContent().build();
     }
+
+
 
     @GetMapping("/feed")
     public ResponseEntity<List<PostResponse>> getMyFeed(Authentication authentication) {

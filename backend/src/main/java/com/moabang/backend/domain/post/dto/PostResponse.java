@@ -18,6 +18,7 @@ public class PostResponse {
     private final Long categoryId;
     private final String categoryName;
     private final String authorName;
+    private final Long authorId;
     private final LocalDateTime deadline;
     private final boolean status;
     private final boolean expired;
@@ -37,6 +38,9 @@ public class PostResponse {
                 : null;
         this.authorName = post.getUser() != null
                 ? post.getUser().getName()
+                : null;
+        this.authorId = post.getUser() != null
+                ? post.getUser().getUserId()
                 : null;
         this.deadline = post.getDeadline();
         this.status = post.getStatus();

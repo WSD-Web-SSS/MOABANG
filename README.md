@@ -6,8 +6,8 @@
 소개 : 흘러가는 채팅 대신, 남아 있는 게시물로. 한동대학교 실명 카톡방을 대체하는 교내 게시판 서비스
 
 구분	주소
-서비스	https://moabang.vercel.app
-API 서버	[Render 주소]
+서비스	https://moabang-kappa.vercel.app/
+API 서버	https://moabang-finaldeplot.onrender.com/
 
 
 1. 프로젝트 소개

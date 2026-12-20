@@ -1,0 +1,74 @@
+/* 목록 위: 정렬 선택(왼쪽) + 등록 버튼(오른쪽) */
+.board-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.sort-select {
+  padding: 9px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 9px;
+  background: #ffffff;
+  color: #334155;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* 카드 위쪽 뱃지 줄 */
+.post-card-top {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+/* 마감 뱃지와 마감된 카드 */
+.post-badge.expired {
+  background-color: #f1f5f9;
+  color: #64748b;
+}
+
+.post-card.expired {
+  opacity: 0.55;
+}
+
+/* 작성일 · 마감일 줄 */
+.post-meta-row {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.post-deadline {
+  font-size: 13px;
+  font-weight: 600;
+  color: #c2410c;
+}
+
+.post-deadline.expired {
+  color: #94a3b8;
+}
+
+/* 상세 이미지 */
+.post-detail-image {
+  display: block;
+  max-width: 100%;
+  max-height: 520px;
+  margin: 20px auto 0;
+  border-radius: 12px;
+  object-fit: contain;
+}
+
+.post-badge.dday {
+  background-color: #eef2ff;
+  color: #3730a3;
+  font-weight: 700;
+}
+
+.post-badge.dday.urgent {
+  background-color: #c2410c;
+  color: #ffffff;
+}
